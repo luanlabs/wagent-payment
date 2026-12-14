@@ -1,5 +1,3 @@
-import BN from '../../utils/BN';
-
 import CCard from '../../components/CCard';
 import CDisclosure from '../../components/CDisclosure';
 import CountdownTimer from '../../components/CountdownTimer';
@@ -7,6 +5,7 @@ import CountdownTimer from '../../components/CountdownTimer';
 import { IPaymentDetailsResponse } from '../../models';
 
 import humanizeAmount from '../../utils/humanizeAmount';
+import formatOrderAmount from '../../utils/formatOrderAmount';
 import capitalizeFirstLetter from '../../utils/capitalizeFirstLetter';
 
 import logoType from '/images/logoType.svg';
@@ -27,8 +26,8 @@ const OrderOverview = ({ data, id }: OrderOverviewProps) => {
           type="detailed"
           title={capitalizeFirstLetter(product.name)}
           subtitle={`X ${product.count}`}
-          amount={`$${humanizeAmount(product.amount.toString())}`}
-          totalAmount={`$${BN(product.amount).times(product.count)}`}
+          amount={formatOrderAmount(product.amount, data.currency)}
+          totalAmount={formatOrderAmount(product.amount, data.currency, product.count)}
           image={product.logo}
         />
       ))}
@@ -36,8 +35,9 @@ const OrderOverview = ({ data, id }: OrderOverviewProps) => {
   );
 
   const orderBottom = (
-    <div className="flex space-x-2">
-      <CCard type="summary" title="Total Amount" subtitle={`$${humanizeAmount(data.amount)}`} />
+    <div className="grid grid-cols-2 gap-2">
+      <CCard type="summary" title="Subtotal" subtitle={formatOrderAmount(data.initialAmount, data.currency)} />
+      <CCard type="summary" title="Total (USD)" subtitle={`$${humanizeAmount(data.amount)}`} />
       <CCard type="summary" title="Order ID" subtitle={`#${id}`} />
     </div>
   );

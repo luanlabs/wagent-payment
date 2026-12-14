@@ -15,7 +15,7 @@ import { MethodsType } from '../../utils/Methods';
 import { methodTabs } from '../../constants/methods';
 import humanizeAmount from '../../utils/humanizeAmount';
 import capitalizeFirstLetter from '../../utils/capitalizeFirstLetter';
-import { IPaymentDetails, IPaymentDetailsResponse, OptionType } from '../../models';
+import { IPaymentDetailsResponse, OptionType } from '../../models';
 import cancelTransactionOrder from '../../api/cancelTransactionOrder';
 
 interface PaymentOptionsProps {
@@ -32,21 +32,10 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
     capitalizeFirstLetter(methodTabs[0]),
   );
   const [emailError, setEmailError] = useState('');
-  const [isConfirmClicked, setIsConfirmClicked] = useState(false);
   const [address, setAddress] = useState('');
-  const [paymentDetails, setPaymentDetails] = useState<IPaymentDetails>({
-    sender: '',
-    receiver: '',
-    tokenAddress: '',
-    amount: '',
-    orderId: '',
-    redirectUrl: '',
-  });
 
   const handleSelectChange = (item: OptionType | null) => {
-    if (item) {
-      setSelectedToken(item);
-    }
+    setSelectedToken(item);
   };
 
   const handleAddress = (address: string) => {
@@ -58,6 +47,7 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
     const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
 
     if (email === '') {
+      setEmailAddress('');
       setEmailError('');
     } else if (emailRegex.test(email)) {
       setEmailAddress(email);
@@ -77,27 +67,15 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
     window.location.href = data.redirectUrl;
   };
 
-  const handleConfirmPayment = () => {
-    if (data)
-      setPaymentDetails({
-        sender: address,
-        receiver: 'GD7L7UYOP3XQQT3XQX2TUCQTHJHTKPYOBKD7ABJJ4GIHODE52IFGNYV2',
-        tokenAddress: 'CA63GJC73CZCFFDUR4O65QHZFPJ6EPXOYJDJIMUXCSXLDHXXLQI3GJBH',
-        amount: data.amount,
-        orderId: id,
-        redirectUrl: data.redirectUrl,
-      });
-
-    setIsConfirmClicked(true);
-  };
-
-  const validateField = selectedToken && !emailError && address;
+  const canPay = data.status === 'pending' && methods.includes('single') && Boolean(selectedToken && !emailError && address);
 
   let paymentStatus;
   if (data.status === 'expired') {
     paymentStatus = <div>The payment time has expired. Please try again.</div>;
-  } else if (data.status === 'complete') {
+  } else if (data.status === 'completed') {
     paymentStatus = <div>Payment was successful. Thank you for your purchase.</div>;
+  } else if (data.status === 'cancelled') {
+    paymentStatus = <div>This order has been cancelled.</div>;
   }
 
   return (
@@ -114,6 +92,11 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
       >
         <CCard type="simple" title="Payment options" className="!text-2xl desktopMax:py-[18px]" />
         <div className="px-6 pt-4 mt-1 bg-white space-y-4 bigScreen:space-y-[50px] desktopMax:space-y-5 rounded-[10px] pb-7">
+          {data.status === 'pending' && tokens.length === 0 && (
+            <p role="status" className="rounded-lg bg-lightGray p-3 text-sm text-darkBlue">
+              No current payment quote is available. Ask the store for a new order link.
+            </p>
+          )}
           <CItemField
             title="Wallet Address"
             description="Choose the token you'd like to make transaction with"
@@ -127,7 +110,7 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
               <CRadioButtonGroup
                 tabs={methodTabs}
                 defaultSelectedTab={methodTabs[0]}
-                selectableTabs={methods}
+                selectableTabs={methods.filter((method) => method === 'single')}
                 onChange={handleSelectedMethod}
               />
             }
@@ -184,35 +167,30 @@ const PaymentOptions = ({ data, methods, tokens, id }: PaymentOptionsProps) => {
             />
 
             <CResultDetail
-              label="Total Amount"
+              label="Total (USD)"
               value={`$${humanizeAmount(data.amount)}`}
               valueColor="text-darkBlue"
             />
+            {selectedToken && (
+              <CResultDetail label="Amount to pay" value={`${selectedToken.amount} ${selectedToken.label}`} />
+            )}
           </div>
 
-          <div className="flex gap-2 mobile:flex-col-reverse mobile:mt-2 pt-10">
+          <div className="grid gap-3 pt-6 sm:grid-cols-2">
             <CButton
               variant="bordered"
               text="Cancel Order"
-              className="desktop:w-[60%]"
+              className="h-12"
               onClick={handleCancelOrder}
             />
-            <CButton
-              variant="confirm"
-              text="Confirm Payment"
-              className={clsx('mobile:h-[44px]', {
-                '!bg-customGray !pointer-events-none !text-lightGrayishBlue': !validateField,
-              })}
-              onClick={handleConfirmPayment}
+            <ConfirmPayment
+              id={id}
+              selectedToken={selectedToken}
+              payerEmail={emailAddress}
+              canPay={canPay}
             />
           </div>
         </div>
-        <ConfirmPayment
-          isConfirmClicked={isConfirmClicked}
-          setIsConfirmClicked={setIsConfirmClicked}
-          data={paymentDetails}
-          payerEmail={emailAddress}
-        />
       </div>
     </div>
   );

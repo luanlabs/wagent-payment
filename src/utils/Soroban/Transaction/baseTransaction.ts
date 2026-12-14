@@ -1,10 +1,10 @@
-import { TransactionBuilder, Account, xdr, Operation } from '@stellar/stellar-sdk';
+import { TransactionBuilder, Account, xdr } from '@stellar/stellar-sdk';
 import getFee from '../getFee';
 
 const baseTransaction = (
   account: Account,
   passPhrase: string,
-  call: xdr.Operation<Operation.InvokeHostFunction>,
+  call: xdr.Operation,
 ) => {
   const fee = getFee();
 

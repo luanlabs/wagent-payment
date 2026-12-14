@@ -10,9 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@bluxcc/core": "0.3.7",
+    "@bluxcc/react": "0.3.7",
     "@headlessui/react": "^2.0.4",
-    "@stellar/freighter-api": "^2.0.0",
-    "@stellar/stellar-sdk": "^12.3.0",
+    "@stellar/stellar-sdk": "17.1.0",
     "bignumber.js": "^9.1.2",
     "buffer": "^6.0.3",
     "clsx": "^2.1.1",

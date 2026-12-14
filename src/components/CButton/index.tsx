@@ -8,16 +8,19 @@ interface CButtonProps {
   variant: VariantType;
   className?: string;
   children?: React.ReactNode;
+  disabled?: boolean;
 }
 
-const CButton = ({ text, onClick, variant, className, children }: CButtonProps) => {
+const CButton = ({ text, onClick, variant, className, children, disabled }: CButtonProps) => {
   if (variant === 'confirm') {
     return (
-      <ConfirmButton text={text} children={children} className={className} onClick={onClick} />
+      <ConfirmButton text={text} children={children} className={className} onClick={onClick} disabled={disabled} />
     );
   }
   return (
     <button
+      type="button"
+      disabled={disabled}
       className={clsx(
         `w-full px-2 py-2 text-center cursor-pointer rounded-[10px] transition duration-300`,
         className,

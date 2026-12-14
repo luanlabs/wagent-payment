@@ -24,7 +24,7 @@ export default function App() {
   }
 
   const methods = Method.toString(data.user.methods);
-  const tokens = tokensToOptions(data.token);
+  const tokens = tokensToOptions(data.tokens);
 
   return (
     <div

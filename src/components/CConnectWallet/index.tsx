@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import freighterApi from '@stellar/freighter-api';
+import { useBlux } from '@bluxcc/react';
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react';
 
 import CButton from '../CButton';
@@ -16,7 +16,9 @@ interface ConnectButtonProps {
 }
 
 const ConnectButton = ({ onAddressChange }: ConnectButtonProps) => {
-  const [address, setAddress] = useState<string>('');
+  const { login, logout, user, isReady, isAuthenticated } = useBlux();
+  const address = isAuthenticated ? user?.address ?? '' : '';
+  const [isConnecting, setIsConnecting] = useState(false);
   const [errorModal, setErrorModal] = useState({
     isOpen: false,
     title: '',
@@ -29,37 +31,38 @@ const ConnectButton = ({ onAddressChange }: ConnectButtonProps) => {
     }
   }, [address, onAddressChange]);
 
-  const handleConnect = async () => {
-    if (address) {
+  const handleConnect = async (): Promise<void> => {
+    if (address || isConnecting) {
       return;
     }
 
-    freighterApi.isConnected().then((isConnected) => {
-      if (!isConnected) {
-        setErrorModal({
-          isOpen: true,
-          title: 'Error',
-          message: 'Freighter is not installed',
-        });
-      }
-    });
-
-    try {
-      await freighterApi.requestAccess();
-
-      const publicKey = await freighterApi.getPublicKey();
-      setAddress(publicKey);
-    } catch {
+    if (!isReady || !import.meta.env.VITE_BLUX_APP_ID?.trim()) {
       setErrorModal({
         isOpen: true,
-        title: 'Error',
-        message: 'Freighter Not Connected',
+        title: 'Wallet unavailable',
+        message: 'Blux is not ready. Check the checkout configuration and try again.',
       });
+
+      return;
+    }
+
+    setIsConnecting(true);
+
+    try {
+      await login();
+    } catch (error) {
+      setErrorModal({
+        isOpen: true,
+        title: 'Could not connect wallet',
+        message: error instanceof Error ? error.message : 'Blux did not connect a wallet.',
+      });
+    } finally {
+      setIsConnecting(false);
     }
   };
 
   const handleDisconnect = () => {
-    setAddress('');
+    logout();
   };
 
   const handleCopy = () => {
@@ -72,7 +75,11 @@ const ConnectButton = ({ onAddressChange }: ConnectButtonProps) => {
   return (
     <div>
       {!address ? (
-        <CButton text="Connect wallet" variant="bordered" onClick={handleConnect} />
+        <CButton
+          text={isConnecting ? 'Connecting...' : 'Connect wallet'}
+          variant="bordered"
+          onClick={handleConnect}
+        />
       ) : (
         <Menu>
           <MenuButton className="w-full">

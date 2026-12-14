@@ -8,7 +8,7 @@ const CResultDetail = ({ label, value, valueColor }: CResultDetailProps) => {
   return (
     <div className="between desktop:h-[18%] h-10 text-base font-medium">
       <p className="select-none">{label}:</p>
-      <p className={`text-cadetBlue ${valueColor}`}>{value}</p>
+      <div className={valueColor ?? 'text-cadetBlue'}>{value}</div>
     </div>
   );
 };

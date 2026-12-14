@@ -10,7 +10,7 @@ export type OrderDataType = {
 };
 
 export const getOrderData = async (id: string) => {
-  const url = `https://api.wagent.app/orders/${id}`;
+  const url = import.meta.env.VITE_WAGENT_API + `/orders/${id}`;
 
   const { data } = await fetcher<IResponse<IPaymentDetailsResponse>>(url);
 
