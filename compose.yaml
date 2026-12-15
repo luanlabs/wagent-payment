@@ -6,4 +6,4 @@ services:
     pull_policy: never
     restart: on-failure
     ports:
-      - '3004:3000'
+      - '127.0.0.1:3008:3000'
